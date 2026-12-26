@@ -21,12 +21,24 @@
 	============================================================ #}
 {%- set robotsValue = "noindex, nofollow" if site.noindexSite else (robots or site.robots) -%}
 <!DOCTYPE html>
-<html lang="{{ site.lang }}">
+{# With one look only (theme: "light" or "dark" in site.json), it is written
+	 in the HTML. With "both" there is nothing here: the inline script adds
+	 the visitor's choice, and without one the CSS follows the system. #}
+<html lang="{{ site.lang }}"{% if site.theme != "both" %} data-theme="{{ site.theme }}"{% endif %}>
 <head>
 	{% include "head-meta.njk" %}
+	{# NOTHING may stand between the tags and the code, not even a line
+		 break: the security policy checks a hash of every character. #}
+	<script>{{ inlineScripts.headInit.code | safe }}</script>
 	{% include "head-assets.njk" %}
 </head>
 <body>
+{% if site.theme == "both" %}
+<header>
+{# .dd-js = hidden without JavaScript. site.js keeps the text right. #}
+<button type="button" id="dd-theme" class="dd-js">Switch to dark</button>
+</header>
+{% endif %}
 <main id="dd-main" tabindex="-1">
 {{ content | safe }}
 </main>

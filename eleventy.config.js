@@ -46,6 +46,7 @@ module.exports = function (eleventyConfig) {
 	// Eleventy watches the templates by itself. CSS, JS and pictures only
 	// get copied, so they have to be named here to trigger a rebuild.
 	eleventyConfig.addWatchTarget("src/assets/");
+	eleventyConfig.addWatchTarget("src/_includes/head-init.js"); // read by _data/inlineScripts.js
 
 	/* ----------------------------------------------------------
 	 *  TEST BUILDS: other values in site.json, without touching it

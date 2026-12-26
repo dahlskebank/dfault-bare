@@ -36,6 +36,11 @@
 <meta property="og:image:height" content="{{ site.ogImageHeight }}">
 <meta property="og:image:alt" content="{{ site.ogImageAlt }}">
 <meta name="twitter:card" content="summary_large_image">
+{# Chrome's address bar on Android. With two themes the inline script picks
+	 one of data-light and data-dark, so the bar follows the button too. #}
+{% if themeColor or site.theme != "both" %}<meta name="theme-color" content="{{ themeColor or (site.themeColorDark if site.theme == "dark" else site.themeColor) }}">
+{% else %}<meta name="theme-color" content="{{ site.themeColor }}" data-light="{{ site.themeColor }}" data-dark="{{ site.themeColorDark }}">
+{% endif %}
 {# JSON-LD: the same facts for machines. Inside a <script> the browser
 	 doesn't decode &#39; and friends, so the values go through
 	 `dump | safe` (a proper JSON string) instead of the normal HTML
