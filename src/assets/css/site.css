@@ -1,4 +1,98 @@
-/* `hidden` loses to any `display` in the CSS, so say it once for the whole site. */
+/* ============================================================
+ *  SITE.CSS: loaded on every page
+ * ============================================================
+ *  Only what every site needs: colours, readable text, and a few small
+ *  things that are easy to forget. The design of a new site goes here.
+ *  What belongs to one page goes in a file of its own (`css:` in the
+ *  page's front matter).
+ * ============================================================ */
+
+/* ============================================================
+ *  COLOURS: all of them are here
+ * ============================================================
+ *  light-dark(a, b) = a in light, b in dark. The browser picks one from
+ *  `color-scheme`, which follows the visitor's system until the button
+ *  puts data-theme on <html> (_includes/head-init.js).
+ *
+ *  Chrome's address bar on Android uses --bg too: themeColor and
+ *  themeColorDark in site.json must be the same two colours.
+ * ============================================================ */
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#ffffff, #16181b);
+	--text: light-dark(#1d2125, #e3e6e9);
+	--link: light-dark(#0b57d0, #8ab4f8);
+	--line: light-dark(#d0d4d9, #3a4047);
+
+	/* For scrollbar.css. Keep these four in every site. */
+	--scroll-track: light-dark(#eceef0, #22262b);
+	--scroll-thumb: light-dark(#7d848c, #858d96);
+	--scroll-hover: var(--link);
+	--select: light-dark(#0b57d04d, #8ab4f84d);
+}
+[data-theme="light"] {
+	color-scheme: light;
+}
+[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+/* --- Page ----------------------------------------------------
+ *  The page is a column at least as high as the screen (dvh = without the
+ *  part a phone's address bar covers), and the footer's `margin-top: auto`
+ *  takes what is left over. So the footer is at the bottom on a short
+ *  page too. */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 1rem;
+	background: var(--bg);
+	color: var(--text);
+	font: 1rem/1.6 system-ui, sans-serif;
+}
+/* Long lines are hard to read, and Daniel's screen is 3840px wide.
+   ch = the width of a "0", so the limit follows the font. */
+header,
+main,
+footer {
+	width: 100%;
+	max-width: 70ch;
+	margin-inline: auto;
+}
+footer {
+	margin-top: auto;
+}
+a {
+	color: var(--link);
+}
+
+/* --- Small things that are easy to forget --------------------- */
+
+/* `hidden` loses to any `display` in the CSS, so say it once for all. */
 [hidden] {
 	display: none !important;
+}
+/* Buttons that need JavaScript. head-init.js puts class="js" on <html>. */
+html:not(.js) .dd-js {
+	display: none;
+}
+/* Not on the screen, but read out by screen readers. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+/* Where am I with the Tab key? */
+:focus-visible {
+	outline: 3px solid var(--link);
+	outline-offset: 2px;
+}
+/* <main> only gets the focus from a script, to continue reading there. */
+main:focus {
+	outline: none;
 }
