@@ -1,0 +1,22 @@
+---
+permalink: /humans.txt
+eleventyExcludeFromCollections: true
+layout: false
+---
+{#- Plain text, not HTML: `| safe` stops Nunjucks' HTML escaping
+	(otherwise "Dahl's" would print as "Dahl&#39;s"). -#}
+/* TEAM */
+Developer: {{ site.author.name | safe }}
+Site: {{ site.author.url | safe }}
+Contact: {{ site.url | safe }}
+
+/* SITE */
+Version: {{ site.version | safe }}
+Last update: {% year %}
+Standards: HTML5, CSS3
+Language: {{ site.lang | safe }}
+Components: Eleventy, Nunjucks, hand-written CSS and JavaScript
+
+/* THANKS */
+Claude: https://claude.ai/
+Eleventy: https://www.11ty.dev

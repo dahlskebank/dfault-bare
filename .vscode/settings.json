@@ -1,0 +1,79 @@
+// VSCode workspace settings — applied only when this folder is open in VSCode.
+//
+// Purpose: gives every project derived from this boilerplate a subtle visual
+// identity (colored title/activity/status bars + descriptive window title) so
+// multiple open VSCode windows are distinguishable at a glance.
+//
+// In derived projects: change "peacock.color" below to a project-specific
+// color, OR install the Peacock extension (johnpapa.vscode-peacock) and run
+// "Peacock: Change to a Favorite Color" from the command palette — Peacock
+// will rewrite the colorCustomizations block automatically to match.
+{
+	// VSCode's built-in CSS validator is OFF in this workspace because the
+	// project runs stylelint (see stylelint.config.mjs) and the Stylelint
+	// extension already reports syntax errors here — without this, a broken
+	// stylesheet is flagged twice. Built-in CSS validation stays ON in the
+	// global user settings: it is the safety net for projects that have no
+	// stylelint. Derived projects inherit this file, and the gate with it.
+	"css.validate": false,
+
+	// No format-on-save for Markdown. The global user settings format on
+	// save with Prettier, which rewrites hand-formatted .md files (list
+	// indents, *italic* → _italic_, re-padded tables). .prettierignore
+	// already lists *.md; this is the second lock in case the Prettier
+	// extension ever runs without reading that file.
+	"[markdown]": {
+		"editor.formatOnSave": false
+	},
+
+	// Peacock single-source-of-truth color. The boilerplate's default is a
+	// muted purple so an unconfigured fork is obviously "the template".
+	"peacock.color": "#4B3C65",
+
+	// Direct VSCode color overrides. Tints only the title bar, activity bar
+	// (left-edge icons), and status bar — never the editor or syntax colors.
+	// Works even without the Peacock extension installed.
+	"workbench.colorCustomizations": {
+		"activityBar.activeBackground": "#634f85",
+		"activityBar.background": "#634f85",
+		"activityBar.foreground": "#e7e7e7",
+		"activityBar.inactiveForeground": "#e7e7e799",
+		"activityBarBadge.background": "#c49bae",
+		"activityBarBadge.foreground": "#15202b",
+		"statusBar.background": "#4b3c65",
+		"statusBar.foreground": "#e7e7e7",
+		"statusBarItem.hoverBackground": "#634f85",
+		"titleBar.activeBackground": "#4b3c65",
+		"titleBar.activeForeground": "#e7e7e7",
+		"titleBar.inactiveBackground": "#4b3c6599",
+		"titleBar.inactiveForeground": "#e7e7e799",
+		"commandCenter.border": "#e7e7e799",
+		"sash.hoverBorder": "#634f85",
+		"statusBarItem.remoteBackground": "#28181f",
+		"statusBarItem.remoteForeground": "#e7e7e7",
+		"activityBarTop.activeBackground": "#634f85",
+		"activityBarTop.background": "#634f85",
+		"activityBarTop.foreground": "#e7e7e7",
+		"activityBarTop.inactiveForeground": "#e7e7e799",
+		"commandCenter.foreground": "#e7e7e7",
+		"statusBar.debuggingBackground": "#4b3c65",
+		"statusBar.debuggingForeground": "#e7e7e7",
+		"activityBar.activeBorder": "#e7e7e7",
+		"activityBarTop.activeBorder": "#e7e7e7",
+		"statusBar.inactiveBackground": "#4b3c65"
+	},
+
+	// Hide folders whose TODO/FIXME lines aren't ours to act on from the
+	// Todo Tree extension: _temp/ (disposable scratch), archive/ (snapshots
+	// of old code), docs/reference/ (third-party docs) and docs/design/
+	// (design exports kept as delivered). Without this, Todo Tree lists
+	// every TODO in a downloaded library or old export as if it were live.
+	"todo-tree.filtering.excludeGlobs": [
+		"**/_temp/**",
+		"**/archive/**",
+		"**/docs/reference/**",
+		"**/docs/design/**"
+	]
+	// `window.title` lives in the global user settings so every project's
+	// VSCode window shows its folder name in the taskbar, not just this one.
+}

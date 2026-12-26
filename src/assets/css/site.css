@@ -1,0 +1,4 @@
+/* `hidden` loses to any `display` in the CSS, so say it once for the whole site. */
+[hidden] {
+	display: none !important;
+}

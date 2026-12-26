@@ -1,0 +1,32 @@
+{# ============================================================
+	HEAD ASSETS  —  src/_includes/head-assets.njk
+	============================================================
+	Canonical address, icons, font, stylesheets and scripts.
+	Nothing here points at another domain.
+	============================================================ #}
+{# The error pages say noindex, and Apache shows them at every broken
+	 address: a canonical would claim each broken link is a copy of them. #}
+{%- if not ("noindex" in robotsValue) %}
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+{%- endif %}
+<link rel="icon" href="{{ '/assets/img/favicon-96x96.png' | v }}" type="image/png" sizes="96x96">
+<link rel="icon" href="{{ '/assets/img/favicon.svg' | v }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/favicon.ico' | v }}" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ '/assets/img/apple-touch-icon.png' | v }}">
+<link rel="manifest" href="/site.webmanifest">
+{# preload = start on the font now, instead of after the stylesheet has
+	 been read. `crossorigin` is required for fonts, also from our own
+	 domain, or the browser downloads the file twice. The address must be
+	 the same as in the CSS, so there is no ?v= on either: a changed font
+	 gets a new file name. #}
+{% if font %}<link rel="preload" href="/assets/fonts/{{ font }}" as="font" type="font/{{ 'woff2' if '.woff2' in font else 'woff' }}" crossorigin>
+{% endif %}<link rel="stylesheet" href="{{ '/assets/css/scrollbar.css' | v }}">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | v }}">
+{% if css %}<link rel="stylesheet" href="{{ ('/assets/css/' ~ css ~ '.css') | v }}">
+{% endif %}{# type="module": loaded without blocking, run after the HTML is read,
+	 and able to `import` from other files. The addresses use the build
+	 stamp instead of the `v` filter, because a module's own hash doesn't
+	 change when a file it imports does (scripts/minify.js stamps the
+	 imports as well). #}
+{% if js %}<script type="module" src="/assets/js/{{ js }}.js?v={{ build.cacheBust }}"></script>
+{% endif %}

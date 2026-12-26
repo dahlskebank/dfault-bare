@@ -1,0 +1,15 @@
+---
+# ============================================================
+#  403: ACCESS DENIED  —  src/403.njk  →  /403.html
+# ============================================================
+#  The same setup as 404.njk, which explains it. Apache shows this
+#  one for a folder without a page of its own, like /assets/.
+# ============================================================
+layout: base.njk
+title: 403 Access denied
+permalink: /403.html
+eleventyExcludeFromCollections: true
+robots: "noindex, follow"
+---
+<h1>403: Access denied</h1>
+<p>You don’t have permission to open this page. <a href="/">Go to the home page</a></p>

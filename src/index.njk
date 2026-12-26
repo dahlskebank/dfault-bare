@@ -1,0 +1,15 @@
+---
+# ============================================================
+#  HOME  —  src/index.njk  →  /
+# ============================================================
+#  The part between the --- lines is "front matter": values for
+#  this page. All the choices are listed in _includes/base.njk.
+#  There is no `title` here, so the title becomes
+#  "Site name – description".
+#
+#  Everything below ends up in {{ content | safe }} in base.njk.
+# ============================================================
+layout: base.njk
+---
+<h1>{{ site.name }}</h1>
+<p>{{ site.description }}</p>

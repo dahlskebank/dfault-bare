@@ -1,0 +1,22 @@
+---
+# ============================================================
+#  404: NOT FOUND  —  src/404.njk  →  /404.html
+# ============================================================
+#  Apache shows this page at the address that doesn't exist
+#  (ErrorDocument in htaccess.njk), at any depth. That's why every
+#  address on it starts with "/".
+#
+#  permalink puts the file at the root, where .htaccess expects it.
+#  Without it, Eleventy would write /404/index.html.
+#
+#  noindex: opened directly, /404.html answers 200 like any page, and
+#  that copy doesn't belong in search results.
+# ============================================================
+layout: base.njk
+title: 404 Page not found
+permalink: /404.html
+eleventyExcludeFromCollections: true
+robots: "noindex, follow"
+---
+<h1>404: Page not found</h1>
+<p>The page has moved, vanished, or never existed. <a href="/">Go to the home page</a></p>

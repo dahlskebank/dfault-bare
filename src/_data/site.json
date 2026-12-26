@@ -1,0 +1,97 @@
+{
+	"_comment": [
+		"============================================================",
+		" SITE-WIDE CONFIGURATION  —  src/_data/site.json",
+		"============================================================",
+		" Every value here is available in ALL templates as {{ site.xxx }}.",
+		" A new site: change the values here first, then the design.",
+		" README.md explains every key."
+	],
+
+	"_comment_identity": "url has NO trailing slash: templates append page paths. Keep description short: the home page's title is \"name – description\", and the build stops above 70 characters.",
+	"name": "My Site",
+	"url": "https://example.com",
+	"description": "A short description of your site",
+
+	"_comment_localUrl": "The address of this site on your own PC, for `npm run test:browser`. \"\" = the same as url (when the hosts file or Laragon uses the real domain).",
+	"localUrl": "https://bare.test",
+
+	"_comment_locale": "lang → <html lang> (en, nb, nb-NO). locale → og:locale, with an UNDERSCORE (en_US, nb_NO).",
+	"lang": "en",
+	"locale": "en_US",
+
+	"_comment_alternateName": "Other names Google may show for the site, e.g. [\"D-FAULT\", \"dfault.it\"]. [] = none.",
+	"alternateName": [],
+
+	"_comment_version": "Shown in the footer and in /humans.txt. Bump with `npm run bump:patch|minor|major`.",
+	"version": "v1.0.0",
+
+	"_comment_author": "Who BUILT the site. Used by humans.txt and llms.txt only. The name stays out of every page: Telegram shows <meta name=\"author\"> in link previews, where it looks like the title of the site.",
+	"author": {
+		"name": "Daniel Dahl",
+		"url": "https://danieldahl.com",
+		"sameAs": ["https://dahlskebank.com", "https://danieldahl.com", "https://dxd.no", "https://dfault.it"]
+	},
+
+	"_comment_security": "/.well-known/security.txt (RFC 9116). expires: \"\" = build date + 1 year.",
+	"security": {
+		"contact": "mailto:hello@example.com",
+		"expires": "",
+		"preferredLanguages": "en, no",
+		"policy": ""
+	},
+
+	"_comment_robots": "robots: a page overrides it with its own `robots:` front matter. A page whose robots contains \"noindex\" is also left out of sitemap.xml and llms.txt. noindexSite: true = a private or test site: noindex on every page and file.",
+	"robots": "index, follow, max-image-preview:large",
+	"noindexSite": false,
+
+	"_comment_ai": "AI crawler policy, see src/robots.njk and src/_data/aiBots.js. true = allowed. llmsTxt: false = no /llms.txt.",
+	"aiPolicy": {
+		"train": true,
+		"search": true,
+		"userFetch": true,
+		"contentSignal": true
+	},
+	"llmsTxt": true,
+
+	"_comment_theme": [
+		"theme: \"both\" = follow the visitor's system, with a button to change it. \"light\" or \"dark\" = one look, no button.",
+		"themeColor and themeColorDark tint Chrome's address bar on Android. They must be the same two colours as --bg in src/assets/css/site.css. A page with a colour of its own: `themeColor:` front matter."
+	],
+	"theme": "both",
+	"themeColor": "#ffffff",
+	"themeColorDark": "#16181b",
+
+	"_comment_share": "Share picture: 1200x630 and under 300 KB, or WhatsApp skips it. ogImageAlt describes the picture.",
+	"ogImage": "/assets/img/og-image.jpg",
+	"ogImageAlt": "Placeholder: a floppy disk on a dark background",
+	"ogImageWidth": 1200,
+	"ogImageHeight": 630,
+	"ogImageType": "image/jpeg",
+
+	"_comment_analytics": "Google Analytics, opt-in: nothing loads from Google before the visitor presses Accept. \"\" = no Analytics and no question.",
+	"gaId": "",
+
+	"_comment_legal": "The address of the legal page, e.g. \"/legal/\". The footer then gets its row of legal links and the cookie question a \"Details\" link. The page needs the ids privacy-policy, cookie-policy and terms-of-service. \"\" = no such page.",
+	"legalUrl": "",
+
+	"_comment_webmanifest": "/site.webmanifest. \"\" = use name above. backgroundColor = splash screen while an installed app starts.",
+	"webmanifest": {
+		"name": "",
+		"shortName": "",
+		"backgroundColor": "#16181b"
+	},
+
+	"_comment_footer": "The copyright line and the links to the other sites. A link to this site's own domain shows as plain text. Any number of links works.",
+	"footer": {
+		"copyrightName": "Your Name",
+		"copyrightUrl": "https://yoursite.com",
+		"startYear": 1984,
+		"links": [
+			{ "label": "Powered by dB", "url": "https://dahlskebank.com", "title": "Dahlske Bank" },
+			{ "label": "Fueled by dD", "url": "https://danieldahl.com", "title": "Daniel Dahl" },
+			{ "label": "Pinnacle of dxD", "url": "https://dxd.no", "title": "deus ex Dahl" },
+			{ "label": "D-Fault Pending", "url": "https://dfault.it", "title": "D-Fault Pending" }
+		]
+	}
+}
