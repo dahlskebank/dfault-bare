@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { SITE, read, pages, buildVariant } from "./helpers.mjs";
+import { read, pages, buildVariant } from "./helpers.mjs";
 
 const line = (dir) => read(".htaccess", dir).match(/^\s*Header always set Content-Security-Policy .*$/m)?.[0] || "";
 const policy = (dir) => line(dir).match(/Policy "([^"]*)"/)?.[1] || "";
@@ -14,7 +14,7 @@ const theHash = () => hash(inline(read("index.html"))[0]);
 
 test("without Analytics, everything comes from the site itself", () => {
 	assert.equal(
-		policy(),
+		policy(buildVariant("csp-none", { gaId: "" })),
 		`default-src 'self'; script-src 'self' ${theHash()}; style-src 'self'; style-src-attr 'unsafe-inline'; ` +
 			"img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
 	);
@@ -47,5 +47,5 @@ test("no page has a script or a <style> block that the policy would stop", () =>
 test("a site that must not be indexed says so for every file", () => {
 	const dir = buildVariant("csp-noindex", { noindexSite: true });
 	assert.match(read(".htaccess", dir), /^\s*Header always set X-Robots-Tag "noindex, nofollow"$/m);
-	assert.doesNotMatch(read(".htaccess", SITE), /^\s*Header always set X-Robots-Tag/m);
+	assert.doesNotMatch(read(".htaccess", buildVariant("csp-index", { noindexSite: false })), /^\s*Header always set X-Robots-Tag/m);
 });

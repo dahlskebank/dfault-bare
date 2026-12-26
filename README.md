@@ -39,9 +39,9 @@ Needs Node.js `^22.22.0 || >=24.8.0`. On Linux or macOS, run `export NPM_CONFIG_
    ```
    Add the site's own repo as `origin` when it gets one.
 3. **Rename the package.** In `package.json`: `"name"`, `"description"` and `"version": "0.1.0"`. Then `npm install`, which updates `package-lock.json` too.
-4. **Fill in `src/_data/site.json`** ([all keys](#sitejson)): `version` → `"v0.1.0"`, `name`, `url`, `localUrl`, `description`, `lang`, `locale`, `security.contact`, `footer.copyrightName`, `copyrightUrl` and `startYear`. Choose `theme`. Every build lists the template values that are left, and `deploy.sh` refuses to upload the ones that do harm.
+4. **Fill in `src/_data/site.json`** ([all keys](#sitejson)): `version` → `"v0.1.0"`, `name`, `url`, `localUrl`, `description`, `lang`, `locale`, `security.contact`, `footer.copyrightName`, `copyrightUrl` and `startYear`. Choose `theme`. Every build warns about template values that are left in `name`, `url`, `description`, `security.contact` and the footer's name and address, and `deploy.sh` refuses to upload the ones that do harm. Nothing reminds you of `localUrl`, `startYear` and `ogImageAlt`.
 5. **New Peacock colour** in `.vscode/settings.json` (or *Peacock: Change to a Favorite Color*), so the window doesn't look like the template.
-6. **CLAUDE.md:** rewrite the `## This project` block and delete its marker line.
+6. **CLAUDE.md:** rewrite the `## This project` block and delete its marker line. `docs/superpowers/` is about how the boilerplate was made: delete it.
 7. **Local Apache (Daniel: Laragon):** a site whose folder is the project's `_site/`, and a line in the hosts file. Then `npm run watch`, and open the site at that address.
 8. **Icons and share picture:** replace the files in `src/assets/img/` and `src/favicon.ico` under the same names, and update `ogImageAlt`. [RealFaviconGenerator](https://realfavicongenerator.net) makes the icon set.
 9. **The design:** `src/assets/css/site.css`, starting with the colours at the top. `themeColor` and `themeColorDark` in site.json must be the same as `--bg`.
@@ -118,6 +118,10 @@ Files that are easy to forget about:
 - **`scrollbar.css`** is Daniel's scrollbar. Keep it, and keep its four colours in `site.css`: `--scroll-track`, `--scroll-thumb`, `--scroll-hover`, `--select`.
 - **`_includes/head-init.js`** runs inside every page before anything is painted. It gives you `ddStore` (localStorage that never throws) and the class `js` on `<html>`. Give a button that needs JavaScript the class `dd-js`, and it stays hidden without it.
 
+### Another language
+
+`lang` and `locale` in site.json only tell browsers and search engines. The visible text is English, in these files: `403.njk` and `404.njk`, and in `_includes/` `footer.njk`, `ask.njk` (the cookie question) and `base.njk` (the theme button), whose text also changes in `assets/js/site.js`.
+
 ### The security policy
 
 `src/htaccess.njk` tells the browser what a page may load: the site's own files and nothing else. So:
@@ -136,7 +140,7 @@ dfault-boilerplate's `src/legal.njk` has a text to start from. Take the text, no
 
 - `tests/*.test.mjs` read the finished HTML. `buildVariant()` in `tests/helpers.mjs` builds the site with other values in site.json, without touching the file.
 - `tests/browser/*.test.mjs` open the pages in the Chrome that is installed, served by Laragon. The address doesn't have to be in the hosts file. Requests to other domains are stopped, so a test never counts as a visit.
-- When you change something on purpose (another page, another footer), change its test too.
+- They hold whatever site.json says. A new page goes into the list `EXPECTED` in `tests/build.test.mjs`, so that a page published by mistake is noticed. A new design changes some of `tests/browser/looks.test.mjs`, and new text in another language some of `footer`, `theme` and `cookies`.
 
 ## Two boilerplates, one set of shared files
 
@@ -150,6 +154,10 @@ The scripts, the deploy files, most of the config, `robots.txt` and friends, and
 | A site made from one of them | Carry it back by hand, when it's worth it |
 
 `npm run compare` works in a site too, and shows how far behind it is. It expects dfault-boilerplate in the folder `../__boilerplate`; for another place, `node scripts/compare-shared.mjs path/to/it`. A difference isn't an error: a site may have changed a file on purpose.
+
+## Runtime data — `.data/<project>/` convention
+
+Data that a site writes while it runs (a database, uploads, logs) never goes inside the project: a build empties `_site/`, and a deploy deletes what it doesn't know. It lives beside the project folders, in `.data/<project>/`, on this PC and on the server. dfault-boilerplate's README explains the whole setup, PHP included.
 
 ## Folders
 

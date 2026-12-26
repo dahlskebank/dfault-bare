@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { read, pages, buildVariant } from "./helpers.mjs";
 
 test("without a gaId there is no trace of Analytics or a question", () => {
-	for (const p of pages()) assert.doesNotMatch(read(p), /dd-ask|dd-cookies|cookies\.js|googletagmanager|data-dd-ga/, p);
+	const dir = buildVariant("ga-none", { gaId: "" });
+	for (const p of pages(dir)) assert.doesNotMatch(read(p, dir), /dd-ask|dd-cookies|cookies\.js|googletagmanager|data-dd-ga/, p);
 });
 
 test("with a gaId every page can ask, and nothing in the HTML points at Google", () => {
@@ -19,6 +20,6 @@ test("with a gaId every page can ask, and nothing in the HTML points at Google",
 
 test("Details leads to the legal page, when there is one", () => {
 	const ask = (dir) => read("index.html", dir).match(/<section id="dd-ask"[\s\S]*?<\/section>/)[0];
-	assert.doesNotMatch(ask(buildVariant("ga-nolegal", { gaId: "G-TEST" })), /<a /);
+	assert.doesNotMatch(ask(buildVariant("ga-nolegal", { gaId: "G-TEST", legalUrl: "" })), /<a /);
 	assert.match(ask(buildVariant("ga-legal", { gaId: "G-TEST", legalUrl: "/legal/" })), /<a href="\/legal\/#cookie-policy">Details<\/a>/);
 });

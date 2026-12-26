@@ -6,8 +6,12 @@ import { ROOT, SITE, site, read, pages, meta, buildVariant } from "./helpers.mjs
 
 const cssFiles = () => fs.readdirSync(path.join(ROOT, SITE, "assets/css"));
 
+// Every page of the site. Add a new one here. If a page turns up that isn't in
+// the list, something is being published by mistake.
+const EXPECTED = ["403.html", "404.html", "index.html"];
+
 test("exactly these pages", () => {
-	assert.deepEqual(pages(), ["403.html", "404.html", "index.html"]);
+	assert.deepEqual(pages(), EXPECTED, "a page came or went on purpose? Then change EXPECTED in this file");
 });
 
 test("the author's name is in no meta tag and no structured data", () => {

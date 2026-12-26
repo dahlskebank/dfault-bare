@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { get, ORIGIN } from "./helpers.mjs";
+import { read } from "../helpers.mjs";
+import { get, checkBuild, ORIGIN } from "./helpers.mjs";
+
+// Stops all of these when another site answers.
+test.before(checkBuild);
 
 test("the pages answer, and nothing else does", async () => {
 	for (const [path, status] of [
@@ -19,8 +23,8 @@ test("the pages answer, and nothing else does", async () => {
 });
 
 test("the error pages are ours, at any depth", async () => {
-	assert.match((await get("/a/b/c")).body, /<h1>404: Page not found<\/h1>/);
-	assert.match((await get("/assets/")).body, /<h1>403: Access denied<\/h1>/);
+	assert.equal((await get("/a/b/c")).body, read("404.html", "_site"));
+	assert.equal((await get("/assets/")).body, read("403.html", "_site"));
 });
 
 test("/index.html leads to the short address", async () => {

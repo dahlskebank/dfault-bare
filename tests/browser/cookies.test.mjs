@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildVariant } from "../helpers.mjs";
-import { open, visit, visible, focused } from "./helpers.mjs";
+import { open, visit, onlyPageshow, visible, focused } from "./helpers.mjs";
 
 const dir = buildVariant("ga", { gaId: "G-TEST" });
 const GTAG = "https://www.googletagmanager.com/gtag/js?id=G-TEST";
@@ -45,7 +45,12 @@ test("a yes loads Analytics, on the next page too", async (t) => {
 test("a yes can become a no: Analytics stops and its cookies are gone", async (t) => {
 	const { page } = await start(t);
 	await page.click(ACCEPT);
-	await page.evaluate(() => (document.cookie = "_ga_TEST=1; path=/"));
+	// As Google does it: one on the whole domain. And one on this host only.
+	await page.evaluate(() => {
+		document.cookie = `_ga=1; path=/; domain=${location.hostname}`;
+		document.cookie = "_ga_TEST=1; path=/";
+	});
+	assert.match(await page.evaluate(() => document.cookie), /_ga=1.*_ga_TEST=1/);
 	await page.click("#dd-cookies");
 	assert.equal(await asked(page), true);
 	await page.click(DECLINE);
@@ -67,23 +72,25 @@ test("the keyboard never loses its place", async (t) => {
 	assert.equal(await focused(page), "dd-cookies", "back to where it was opened");
 });
 
-test("answered in another tab, or on another page before Back", async (t) => {
+test("answered in another tab", async (t) => {
 	const { page, newPage } = await start(t);
 	const other = await newPage();
 	await visit(other, "/404.html");
 	await other.click(DECLINE);
 	await page.waitForFunction(() => document.getElementById("dd-ask").hidden, { timeout: 3000 });
+});
 
-	await other.evaluateOnNewDocument(() => addEventListener("pageshow", (e) => (window.fromCache = e.persisted)));
-	await other.evaluate(() => localStorage.removeItem("analyticsConsent"));
-	await visit(other, "/");
-	assert.equal(await asked(other), true);
-	await visit(other, "/404.html");
-	await other.click(DECLINE);
-	await other.goBack();
-	assert.equal(await other.evaluate(() => window.fromCache), true, "this test needs Chrome's back/forward cache");
-	assert.equal(await asked(other), false);
-	assert.equal(await other.evaluate(() => window["ga-disable-G-TEST"]), true);
+test("answered on another page before Back", async (t) => {
+	const { page } = await open(t, { dir });
+	await onlyPageshow(page);
+	await visit(page, "/");
+	assert.equal(await asked(page), true);
+	await visit(page, "/404.html");
+	await page.click(DECLINE);
+	await page.goBack();
+	assert.equal(await page.evaluate(() => window.fromCache), true, "this test needs Chrome's back/forward cache");
+	assert.equal(await asked(page), false);
+	assert.equal(await page.evaluate(() => window["ga-disable-G-TEST"]), true);
 });
 
 test("works when the site may not save anything", async (t) => {

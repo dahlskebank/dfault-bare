@@ -31,8 +31,15 @@ export const pages = (dir = SITE) =>
 		.filter((f) => f.endsWith(".html"))
 		.sort();
 
+// plain("Blåbær &amp; co") → "Blåbær & co": the characters a browser shows
+const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+export const plain = (html) => html.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e]);
+
 // meta(html, "og:title") → its content
-export const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
+export const meta = (html, name) => {
+	const found = html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`));
+	return found && plain(found[1]);
+};
 
 /*
  *  Builds the site once more with other values in site.json, without
@@ -44,6 +51,10 @@ export const meta = (html, name) => html.match(new RegExp(`<meta (?:name|propert
  *  eleventy.config.js lays over site.json. Give only the keys that change:
  *  a list (footer.links) is ADDED to the one in the file, not replaced.
  *  Test files run at the same time, so each name is used in one file only.
+ *
+ *  The tests must hold in every site made from the boilerplate, whatever its
+ *  site.json says. So a test about "no Analytics" says { gaId: "" } itself
+ *  instead of counting on the file, and texts are read from `site`.
  */
 export function buildVariant(name, overrides) {
 	const dir = `${SITE}-${name}`;

@@ -5,9 +5,10 @@ import { site, read, pages, buildVariant } from "./helpers.mjs";
 const themeColour = (html) => html.match(/<meta name="theme-color" content="([^"]*)"/)[1];
 
 test("the button is on every page, and the HTML itself chooses no theme", () => {
-	for (const p of pages()) {
-		assert.match(read(p), /<button [^>]*id="dd-theme"/, p);
-		assert.doesNotMatch(read(p), /<html[^>]* data-theme/, p);
+	const dir = buildVariant("both-html", { theme: "both" });
+	for (const p of pages(dir)) {
+		assert.match(read(p, dir), /<button [^>]*id="dd-theme"/, p);
+		assert.doesNotMatch(read(p, dir), /<html[^>]* data-theme/, p);
 	}
 });
 
@@ -21,6 +22,13 @@ test('theme "dark" or "light": one look, no button', () => {
 	assert.match(light, /<html[^>]* data-theme="light"/);
 	assert.doesNotMatch(light, /id="dd-theme"/);
 	assert.equal(themeColour(light), site.themeColor);
+});
+
+test("an installed app gets the colour of the theme too", () => {
+	const colour = (theme) => JSON.parse(read("site.webmanifest", buildVariant(`app-${theme}`, { theme }))).theme_color;
+	assert.equal(colour("dark"), site.themeColorDark);
+	assert.equal(colour("light"), site.themeColor);
+	assert.equal(colour("both"), site.themeColor);
 });
 
 test("the inline script is printed exactly as it was hashed", async () => {

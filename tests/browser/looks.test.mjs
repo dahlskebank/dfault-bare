@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { buildVariant, site } from "../helpers.mjs";
 import { open, checkServer, ORIGIN, PAGES } from "./helpers.mjs";
+
+// These say what the boilerplate looks like. A new design changes some of it on purpose: change the test with it.
+// The scrollbar is not one of those.
 
 test("Daniel's scrollbar is on every page", async (t) => {
 	// It kept getting lost in new projects. 10px = ours; Chrome's own is 15.
@@ -80,14 +84,14 @@ test("the tests stop when another site answers", async () => {
 test("the footer: one line on a wide screen, pairs that are easy to hit on a phone", async (t) => {
 	const { page } = await open(t);
 	const links = () =>
-		page.$$eval(".dd-footer-network a", (els) =>
+		page.$$eval(".dd-footer-network [title]", (els) =>
 			els.map((el) => {
 				const box = el.getBoundingClientRect();
 				return { top: Math.round(box.top), height: box.height };
 			}),
 		);
 	await page.goto(ORIGIN + "/");
-	assert.equal((await links()).length, 4);
+	assert.equal((await links()).length, site.footer.links.length);
 	assert.equal(new Set((await links()).map((l) => l.top)).size, 1, "one line");
 
 	await page.setViewport({ width: 360, height: 780, isMobile: true, hasTouch: true });
@@ -97,7 +101,8 @@ test("the footer: one line on a wide screen, pairs that are easy to hit on a pho
 });
 
 test("the footer is at the bottom of the screen on a short page", async (t) => {
-	const { page } = await open(t);
+	// Without the cookie question, which has its place below the footer.
+	const { page } = await open(t, { dir: buildVariant("short", { gaId: "" }) });
 	await page.goto(ORIGIN + "/");
 	const gap = await page.$eval("footer", (el) => innerHeight - el.getBoundingClientRect().bottom);
 	assert.ok(gap >= 0 && gap <= 40, `${gap}px`);

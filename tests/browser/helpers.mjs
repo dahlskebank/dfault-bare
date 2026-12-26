@@ -21,7 +21,7 @@ import fs from "node:fs";
 import https from "node:https";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
-import { ROOT, site } from "../helpers.mjs";
+import { ROOT, site, pages, read } from "../helpers.mjs";
 
 export const ORIGIN = new URL(site.localUrl || site.url).origin;
 const host = new URL(ORIGIN).hostname;
@@ -57,6 +57,8 @@ export async function checkServer(expectedHtml) {
 			"  3. Is localUrl in src/_data/site.json right? Empty = the same as url.",
 	);
 }
+
+export const checkBuild = () => checkServer(read("index.html", "_site"));
 
 const TYPES = {
 	".html": "text/html; charset=UTF-8",
@@ -105,7 +107,7 @@ function answerFrom(dir, request) {
  *    blocked    what the security policy stopped
  */
 export async function open(t, { width = 1360, height = 900, phone = false, scheme = "light", js = true, noStorage = false, dir = null } = {}) {
-	if (!dir) await checkServer(fs.readFileSync(path.join(ROOT, "_site/index.html"), "utf8"));
+	if (!dir) await checkBuild();
 	const browser = await puppeteer.launch({
 		executablePath: CHROME,
 		headless: true,
@@ -158,7 +160,19 @@ export async function visit(page, url) {
 	await page.waitForNetworkIdle({ idleTime: 100 });
 }
 
-export const PAGES = ["/", "/403.html", "/404.html"];
+// Every page in _site/, as addresses: ["/403.html", "/404.html", "/", …]
+export const PAGES = pages("_site").map((p) => "/" + p.replace(/(^|\/)index\.html$/, "$1"));
+// For the tests of the Back button. A page that wakes up from Chrome's cache can
+// also get `storage` and system-theme events, and those would put it right even
+// if the script had forgotten `pageshow`. This switches them off, and notes in
+// window.fromCache whether the page really came from the cache.
+export const onlyPageshow = (page) =>
+	page.evaluateOnNewDocument(() => {
+		addEventListener("storage", (e) => e.stopImmediatePropagation());
+		MediaQueryList.prototype.addEventListener = () => {};
+		addEventListener("pageshow", (e) => (window.fromCache = e.persisted));
+	});
+
 export const visible = (page, selector) => page.$eval(selector, (el) => el.checkVisibility());
 export const label = (page, selector) => page.$eval(selector, (el) => el.textContent.trim());
 export const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim());
