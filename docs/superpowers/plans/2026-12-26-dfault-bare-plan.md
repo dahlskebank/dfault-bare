@@ -106,7 +106,7 @@ test("a site that must not be indexed says so on every page", () => {
 
 ### Task 3: The look, and tests in Chrome
 
-**Files:** Modify `src/assets/css/site.css` · Create `tests/browser/helpers.mjs`, `tests/browser/looks.test.mjs`, `tests/browser/apache.test.mjs`, and outside the repo `E:/vlaragon/etc/apache2/sites-enabled/__boilerplate-bare.conf` (a copy of `__boilerplate.conf` with `ROOT` = BARE's `_site` and `SITE` = `bare.test`)
+**Files:** Modify `src/assets/css/site.css` · Create `tests/browser/helpers.mjs`, `tests/browser/looks.test.mjs`, `tests/browser/apache.test.mjs`, and outside the repo `__boilerplate-bare.conf` among Laragon's sites (a copy of `__boilerplate.conf` with `ROOT` = BARE's `_site` and `SITE` = `bare.test`)
 
 **Interfaces — Produces, in `tests/browser/helpers.mjs`:**
 - `ORIGIN`: `new URL(site.localUrl || site.url).origin`
