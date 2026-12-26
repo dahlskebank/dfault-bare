@@ -82,3 +82,19 @@ test("the error pages work at any depth, and claim no address", () => {
 		assert.match(html, /<a href="\/">/, p);
 	}
 });
+
+test("a wrong value in site.json stops the build and says what is allowed", () => {
+	const message = (overrides) => {
+		try {
+			buildVariant("wrong", overrides);
+		} catch (e) {
+			return String(e.stderr);
+		}
+		return "it was built";
+	};
+	assert.match(message({ theme: "Dark" }), /theme is "Dark".*"both", "light" or "dark"/);
+	assert.match(message({ legalUrl: "legal" }), /legalUrl is "legal".*"\/legal\/"/);
+	assert.match(message({ legalUrl: "/legal" }), /legalUrl is "\/legal".*"\/legal\/"/);
+	assert.equal(message({ theme: "light", legalUrl: "/legal/" }), "it was built");
+	assert.equal(message({ legalUrl: "" }), "it was built");
+});

@@ -55,7 +55,26 @@ module.exports = function (eleventyConfig) {
 	 *  example {"gaId":"G-TEST"}, and it is laid over site.json. Nothing
 	 *  else sets it, so a normal build never gets here.
 	 * ---------------------------------------------------------- */
-	if (process.env.DD_TEST_SITE) eleventyConfig.addGlobalData("site", JSON.parse(process.env.DD_TEST_SITE));
+	const testSite = JSON.parse(process.env.DD_TEST_SITE || "{}");
+	if (process.env.DD_TEST_SITE) eleventyConfig.addGlobalData("site", testSite);
+
+	/* ----------------------------------------------------------
+	 *  WRONG VALUES in site.json stop the build
+	 * ----------------------------------------------------------
+	 *  Only the ones that would break something without a word: with
+	 *  "Dark" instead of "dark" the theme button would just be gone, and a
+	 *  legalUrl without its slashes leads somewhere else from the error
+	 *  pages. `eleventy.before` runs at the start of every build.
+	 * ---------------------------------------------------------- */
+	eleventyConfig.on("eleventy.before", () => {
+		const site = { ...loadSiteData(), ...testSite };
+		if (!["both", "light", "dark"].includes(site.theme)) {
+			throw new Error(`site.json: theme is "${site.theme}". Use "both", "light" or "dark".`);
+		}
+		if (site.legalUrl && !/^\/(.*\/)?$/.test(site.legalUrl)) {
+			throw new Error(`site.json: legalUrl is "${site.legalUrl}". Start and end it with a slash, like "/legal/", or leave it empty.`);
+		}
+	});
 
 	// {% year %}  →  "2026"   (humans.txt)
 	eleventyConfig.addShortcode("year", () => `${new Date().getFullYear()}`);

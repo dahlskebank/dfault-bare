@@ -78,11 +78,11 @@ Don't copy `.claude/` from another project: its approvals were given for other t
 | `security` | `/.well-known/security.txt`. `expires: ""` = one year after the build |
 | `robots`, `noindexSite` | The default robots tag. `noindexSite: true` = a private or test site: noindex on every page and file |
 | `aiPolicy`, `llmsTxt` | What AI crawlers may do, and whether `/llms.txt` exists |
-| `theme` | `"both"` = follow the visitor's system, with a button. `"light"` or `"dark"` = one look, no button |
+| `theme` | `"both"` = follow the visitor's system, with a button. `"light"` or `"dark"` = one look, no button. Anything else stops the build |
 | `themeColor`, `themeColorDark` | Chrome's address bar on Android. The same two colours as `--bg` in `site.css` |
 | `ogImage`, `ogImageAlt`, … | The share picture: 1200x630, under 300 KB |
 | `gaId` | Google Analytics. `""` = none. With an ID, nothing loads from Google before Accept |
-| `legalUrl` | The legal page, e.g. `"/legal/"`. `""` = none ([below](#a-legal-page)) |
+| `legalUrl` | The legal page, e.g. `"/legal/"`, with both slashes. `""` = none ([below](#a-legal-page)) |
 | `webmanifest` | Name and splash colour when somebody installs the site as an app |
 | `footer` | The copyright line and the links to the other sites. A link to the site itself becomes plain text |
 

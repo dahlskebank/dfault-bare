@@ -1,6 +1,6 @@
 # dfault-bare: design
 
-26 December 2026. Status: approved by Daniel, with his standard footer on the page.
+26 December 2026. Status: built the same day. Approved by Daniel, with his standard footer on the page. The README is what counts now.
 Moves to `docs/superpowers/specs/` in the new repo when that exists.
 
 ## What and why
@@ -156,7 +156,7 @@ When to use which:
 
 1. **First boilerplate**
    - Done 26 December: `scrollbar.css` is its own file, and `minify.js` names no other project.
-   - To do: the compare script, the reworded comments (see Shared files), the shared-files rule in CLAUDE.md, and "which boilerplate" in the README.
+   - Also done: the compare script, the reworded comments (see Shared files), the shared-files rule in CLAUDE.md, and "which boilerplate" in the README.
 2. **Laragon**: a vhost for `bare.test`. The line in the hosts file needs administrator rights, so Daniel adds it. The browser tests work without it.
 3. **Skills and global CLAUDE.md**: `dd-website-setup`, `dd-deploy` and the scrollbar section should know about both boilerplates. Ask Daniel before editing.
 
