@@ -76,3 +76,29 @@ test("text and links are readable in light and dark", async (t) => {
 test("the tests stop when another site answers", async () => {
 	await assert.rejects(checkServer("something else"), /doesn't serve this project/);
 });
+
+test("the footer: one line on a wide screen, pairs that are easy to hit on a phone", async (t) => {
+	const { page } = await open(t);
+	const links = () =>
+		page.$$eval(".dd-footer-network a", (els) =>
+			els.map((el) => {
+				const box = el.getBoundingClientRect();
+				return { top: Math.round(box.top), height: box.height };
+			}),
+		);
+	await page.goto(ORIGIN + "/");
+	assert.equal((await links()).length, 4);
+	assert.equal(new Set((await links()).map((l) => l.top)).size, 1, "one line");
+
+	await page.setViewport({ width: 360, height: 780, isMobile: true, hasTouch: true });
+	const phone = await links();
+	assert.deepEqual([phone[0].top === phone[1].top, phone[1].top === phone[2].top, phone[2].top === phone[3].top], [true, false, true], "two and two");
+	for (const { height } of phone) assert.ok(height >= 24, `${height}px high`);
+});
+
+test("the footer is at the bottom of the screen on a short page", async (t) => {
+	const { page } = await open(t);
+	await page.goto(ORIGIN + "/");
+	const gap = await page.$eval("footer", (el) => innerHeight - el.getBoundingClientRect().bottom);
+	assert.ok(gap >= 0 && gap <= 40, `${gap}px`);
+});

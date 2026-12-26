@@ -1,0 +1,65 @@
+{# ============================================================
+	FOOTER  —  src/_includes/footer.njk
+	============================================================
+	Daniel's standard footer, the same on every site:
+
+	  1. the legal links   only with a legalUrl in site.json
+	  2. copyright line    © first year – this year → owner, version
+	  3. the network       links to the other sites (site.json → footer)
+
+	It's dfault-boilerplate's footer with plain characters in the place of
+	Bootstrap's icons. The ones that only decorate have aria-hidden, so
+	screen readers skip them.
+	============================================================ #}
+
+{# --- A link to one of the other sites ---
+	 A Nunjucks macro is a small template function: defined once, called as
+	 {{ footerLink(link) }}.
+
+	 A link that points at THIS site (same host name as site.url, without
+	 "www.") becomes plain text: a site never links to itself, and the list
+	 in site.json can stay the same everywhere. `r/^www\./` is a regular
+	 expression: only "www." at the START is removed. #}
+{%- set selfHost = site.url | hostname | replace(r/^www\./, "") -%}
+{%- macro footerLink(link) -%}
+{%- if (link.url | hostname | replace(r/^www\./, "")) == selfHost -%}
+<span title="{{ link.title }}">{{ link.label }}</span>
+{%- else -%}
+<a href="{{ link.url }}" target="_blank" rel="noopener" title="{{ link.title }}">{{ link.label }}</a>
+{%- endif -%}
+{%- endmacro -%}
+
+<footer>
+<div class="dd-footer-inner">
+{# Two and two links sit in a .dd-footer-row. On a phone each row is a line
+	 of its own with the separator in the middle; on a wider screen all of
+	 them run together into one line, and the .dd-wide separators show. #}
+{% if site.legalUrl %}
+<p>
+	<span class="dd-footer-row"><a href="{{ site.legalUrl }}#privacy-policy">Privacy Policy</a> <i aria-hidden="true">·</i> <a href="{{ site.legalUrl }}#cookie-policy">Cookie Policy</a></span>
+	<i class="dd-wide" aria-hidden="true">·</i>
+	<span class="dd-footer-row"><a href="{{ site.legalUrl }}#terms-of-service">Terms of Service</a> <i aria-hidden="true">·</i> <a href="{{ site.legalUrl }}">Legal Notice</a></span>
+</p>
+{% endif %}
+{# The two years only show once startYear is in the past: in the first year
+	 it's «© 2026», not «2026 – 2026». build.year is a number (_data/build.js);
+	 the {% year %} shortcode prints text, which an `if` can't compare. #}
+<p>
+	<span class="dd-wide">Copyright</span> ©
+	{% if site.footer.startYear and site.footer.startYear < build.year %}{{ site.footer.startYear }} – {% endif %}{{ build.year }}
+	<i aria-hidden="true">→</i>
+	<a href="{{ site.footer.copyrightUrl }}" title="{{ site.footer.copyrightName }} | {{ site.description }}">{{ site.footer.copyrightName }}</a><span class="dd-wide">. All rights reserved.</span>
+	<small>{{ site.version }}</small>
+</p>
+{# `batch(2)` cuts the list into pairs: [a, b, c, d] → [[a, b], [c, d]]. So any
+	 number of links works; an odd last one is centred on a phone. #}
+<p class="dd-footer-network">
+	{%- for pair in site.footer.links | batch(2) %}
+	<span class="dd-footer-row">{{ footerLink(pair[0]) }}{% if pair[1] %} <i aria-hidden="true">/</i> {{ footerLink(pair[1]) }}{% endif %}</span>
+	{%- if not loop.last %}
+	<i class="dd-wide" aria-hidden="true">/</i>
+	{%- endif %}
+	{%- endfor %}
+</p>
+</div>
+</footer>

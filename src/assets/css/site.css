@@ -62,11 +62,76 @@ footer {
 	max-width: 70ch;
 	margin-inline: auto;
 }
-footer {
-	margin-top: auto;
-}
 a {
 	color: var(--link);
+}
+
+/* --- Footer --------------------------------------------------
+ *  .dd-footer-inner is as wide as its text, and the line above it 10%
+ *  wider (5% on each side). `overflow-x: clip` cuts the line at the
+ *  footer's edge on a phone, where the text fills the whole width. */
+footer {
+	margin-top: auto; /* the bottom of the screen, see `body` */
+	overflow-x: clip;
+	text-align: center;
+	font-size: 0.875rem;
+}
+.dd-footer-inner {
+	position: relative;
+	width: fit-content;
+	margin: 3rem auto 0;
+	padding-top: 1.5rem;
+}
+.dd-footer-inner::before {
+	content: "";
+	position: absolute;
+	inset: 0 -5% auto;
+	border-top: 1px solid var(--line);
+}
+footer p {
+	margin: 0 0 0.25rem;
+}
+footer i {
+	font-style: normal;
+}
+/* A row of links is a list, not a sentence: no underline until needed. */
+.dd-footer-row a {
+	text-decoration: none;
+}
+.dd-footer-row a:focus-visible {
+	text-decoration: underline;
+}
+/* Only where there is a mouse: a phone would keep the line after a tap. */
+@media (hover: hover) {
+	.dd-footer-row a:hover {
+		text-decoration: underline;
+	}
+}
+@media (max-width: 575.98px) {
+	.dd-wide {
+		display: none;
+	}
+	/* 1fr auto 1fr = the separator in the middle, a link on each side. The
+	   padding makes the links high enough for a thumb. */
+	.dd-footer-row {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.dd-footer-row > :not(i) {
+		padding-block: 0.25rem;
+	}
+	.dd-footer-row > :first-child {
+		text-align: end;
+	}
+	.dd-footer-row > :last-child {
+		text-align: start;
+	}
+	.dd-footer-row > :only-child {
+		grid-column: 1 / -1;
+		text-align: center;
+	}
 }
 
 /* --- Small things that are easy to forget --------------------- */
