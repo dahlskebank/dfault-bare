@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildVariant, site } from "../helpers.mjs";
-import { open, ORIGIN, label, visible } from "./helpers.mjs";
+import { open, visit, ORIGIN, label, visible } from "./helpers.mjs";
 
 // What the visitor sees: the theme from the page's real background, not from an attribute.
 const look = (page) =>
@@ -47,8 +47,7 @@ test("the Back button: a page that was asleep has the new theme too", async (t) 
 	// Chrome brings the page back as it was left, without running its scripts again.
 	const { page } = await open(t);
 	await page.evaluateOnNewDocument(() => addEventListener("pageshow", (e) => (window.fromCache = e.persisted)));
-	// Leave only when everything has arrived: a late answer to a page that is asleep makes Chrome throw it away.
-	await page.goto(ORIGIN + "/", { waitUntil: "networkidle0" });
+	await visit(page, "/");
 	await page.goto(ORIGIN + "/404.html");
 	await page.click("#dd-theme");
 	await page.goBack();

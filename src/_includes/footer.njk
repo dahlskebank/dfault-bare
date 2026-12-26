@@ -3,7 +3,8 @@
 	============================================================
 	Daniel's standard footer, the same on every site:
 
-	  1. the legal links   only with a legalUrl in site.json
+	  1. the legal links   only with a legalUrl in site.json, and the
+	                       "Cookies" button only with a gaId
 	  2. copyright line    © first year – this year → owner, version
 	  3. the network       links to the other sites (site.json → footer)
 
@@ -34,11 +35,14 @@
 {# Two and two links sit in a .dd-footer-row. On a phone each row is a line
 	 of its own with the separator in the middle; on a wider screen all of
 	 them run together into one line, and the .dd-wide separators show. #}
-{% if site.legalUrl %}
+{% if site.legalUrl or site.gaId %}
 <p>
-	<span class="dd-footer-row"><a href="{{ site.legalUrl }}#privacy-policy">Privacy Policy</a> <i aria-hidden="true">·</i> <a href="{{ site.legalUrl }}#cookie-policy">Cookie Policy</a></span>
+	{% if site.legalUrl %}<span class="dd-footer-row"><a href="{{ site.legalUrl }}#privacy-policy">Privacy Policy</a> <i aria-hidden="true">·</i> <a href="{{ site.legalUrl }}#cookie-policy">Cookie Policy</a></span>
 	<i class="dd-wide" aria-hidden="true">·</i>
 	<span class="dd-footer-row"><a href="{{ site.legalUrl }}#terms-of-service">Terms of Service</a> <i aria-hidden="true">·</i> <a href="{{ site.legalUrl }}">Legal Notice</a></span>
+	{% if site.gaId %}<i class="dd-wide" aria-hidden="true">·</i>{% endif %}
+	{% endif %}{% if site.gaId %}<span class="dd-footer-row"><button type="button" id="dd-cookies" class="dd-js">Cookies</button></span>
+	{% endif %}
 </p>
 {% endif %}
 {# The two years only show once startYear is in the past: in the first year

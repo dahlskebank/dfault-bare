@@ -1,0 +1,16 @@
+{# ============================================================
+	THE COOKIE QUESTION  —  src/_includes/ask.njk
+	============================================================
+	Only in the page when site.json has a gaId. `hidden` until cookies.js
+	finds that this visitor hasn't answered. Without JavaScript it never
+	shows, and Analytics can't load either.
+
+	Accept and Decline look the same on purpose: a no must be as easy as a
+	yes. The "Cookies" button in the footer opens the question again.
+	============================================================ #}
+<section id="dd-ask" aria-label="Cookies" hidden>
+<p>Google Analytics cookies to count visits?</p>
+<button type="button" data-dd-answer="granted">Accept</button>
+<button type="button" data-dd-answer="denied">Decline</button>
+{% if site.legalUrl %}<a href="{{ site.legalUrl }}#cookie-policy">Details</a>
+{% endif %}</section>

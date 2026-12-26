@@ -24,7 +24,7 @@
 {# With one look only (theme: "light" or "dark" in site.json), it is written
 	 in the HTML. With "both" there is nothing here: the inline script adds
 	 the visitor's choice, and without one the CSS follows the system. #}
-<html lang="{{ site.lang }}"{% if site.theme != "both" %} data-theme="{{ site.theme }}"{% endif %}>
+<html lang="{{ site.lang }}"{% if site.theme != "both" %} data-theme="{{ site.theme }}"{% endif %}{% if site.gaId %} data-dd-ga="{{ site.gaId }}"{% endif %}>
 <head>
 	{% include "head-meta.njk" %}
 	{# NOTHING may stand between the tags and the code, not even a line
@@ -33,6 +33,9 @@
 	{% include "head-assets.njk" %}
 </head>
 <body>
+{# First, so it's the first stop with the Tab key. The CSS puts it at the
+	 bottom of the screen. #}
+{% if site.gaId %}{% include "ask.njk" %}{% endif %}
 {% if site.theme == "both" %}
 <header>
 {# .dd-js = hidden without JavaScript. site.js keeps the text right. #}

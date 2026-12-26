@@ -29,5 +29,6 @@
 	 change when a file it imports does (scripts/minify.js stamps the
 	 imports as well). #}
 <script type="module" src="/assets/js/site.js?v={{ build.cacheBust }}"></script>
-{% if js %}<script type="module" src="/assets/js/{{ js }}.js?v={{ build.cacheBust }}"></script>
+{% if site.gaId %}<script type="module" src="/assets/js/cookies.js?v={{ build.cacheBust }}"></script>
+{% endif %}{% if js %}<script type="module" src="/assets/js/{{ js }}.js?v={{ build.cacheBust }}"></script>
 {% endif %}

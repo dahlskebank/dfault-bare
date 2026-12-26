@@ -150,6 +150,14 @@ export async function open(t, { width = 1360, height = 900, phone = false, schem
 	}
 }
 
+// Opens a page and waits until everything has arrived. Before leaving a page
+// this matters: a late answer to a page that is asleep makes Chrome throw it
+// away, and then Back is an ordinary load.
+export async function visit(page, url) {
+	await page.goto(ORIGIN + url);
+	await page.waitForNetworkIdle({ idleTime: 100 });
+}
+
 export const PAGES = ["/", "/403.html", "/404.html"];
 export const visible = (page, selector) => page.$eval(selector, (el) => el.checkVisibility());
 export const label = (page, selector) => page.$eval(selector, (el) => el.textContent.trim());

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { open, ORIGIN, PAGES } from "./helpers.mjs";
+import { open, visit, ORIGIN, PAGES } from "./helpers.mjs";
 
 test("the policy stops nothing of our own", async (t) => {
 	const { page, errors, outside, blocked } = await open(t);
-	for (const url of PAGES) await page.goto(ORIGIN + url, { waitUntil: "networkidle0" });
+	for (const url of PAGES) await visit(page, url);
 	assert.deepEqual({ errors, outside, blocked }, { errors: [], outside: [], blocked: [] });
 });
 

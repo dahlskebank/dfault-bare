@@ -130,8 +130,30 @@ footer i {
 	}
 	.dd-footer-row > :only-child {
 		grid-column: 1 / -1;
-		text-align: center;
+		justify-self: center;
 	}
+}
+
+/* --- The cookie question --------------------------------------
+ *  First in the HTML, last on the page (`order`). `sticky` keeps it at the
+ *  bottom of the screen while there is more page below, and at the end of
+ *  the page it has a place of its own. So it never covers the footer. */
+#dd-ask {
+	order: 1;
+	position: sticky;
+	bottom: 1rem;
+	width: fit-content;
+	margin: 1rem auto 0;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--line);
+	background: var(--bg);
+}
+#dd-ask p {
+	margin: 0 0 0.5rem;
+}
+button {
+	min-height: 2rem;
+	font: inherit;
 }
 
 /* --- Small things that are easy to forget --------------------- */
