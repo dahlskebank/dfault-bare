@@ -27,8 +27,8 @@ test("files first, then the wait, then the pages, then the check", (t) => {
 	const up = p.bash(UPLOAD);
 	assert.equal(up.status, 0, up.stderr);
 	assert.deepEqual(p.calls(), ["sftp 1-files.batch", "sleep 120", "sftp 2-pages.batch", "check _site"]);
-	assert.deepEqual(puts(p.sent("1-files.batch")), ["_site/assets/css/s.css", "_site/assets/js/a.js"]);
-	assert.deepEqual(puts(p.sent("2-pages.batch")), ["_site/.htaccess", "_site/about/index.html", "_site/index.html"]);
+	assert.deepEqual(puts(p.sent("1-files.batch")), ["_site/.htaccess", "_site/assets/css/s.css", "_site/assets/js/a.js"]);
+	assert.deepEqual(puts(p.sent("2-pages.batch")), ["_site/about/index.html", "_site/index.html"]);
 	assert.match(p.sent("1-files.batch"), /-mkdir "[^"]*\/about"/, "folders exist before anything goes into them");
 	assert.equal(p.sent("target.txt").trim(), "tester@deploy-test.invalid");
 });
@@ -63,8 +63,60 @@ test("a build made after the batches isn't uploaded with them", (t) => {
 test("a failed upload stops everything after it", (t) => {
 	const p = project(t);
 	p.node(BATCH);
-	assert.notEqual(p.bash(UPLOAD, { SFTP_EXIT: "1" }).status, 0);
+	assert.notEqual(p.bash(UPLOAD, { FAIL_ON: "1-files.batch" }).status, 0);
 	assert.deepEqual(p.calls(), ["sftp 1-files.batch"]);
+});
+
+test("a failed upload of the pages is a failed upload", (t) => {
+	const p = project(t);
+	p.node(BATCH);
+	assert.notEqual(p.bash(UPLOAD, { FAIL_ON: "2-pages.batch" }).status, 0);
+	assert.deepEqual(p.calls(), ["sftp 1-files.batch", "sleep 120", "sftp 2-pages.batch"]);
+});
+
+// A folder's .htaccess may be what keeps strangers out of it.
+test("the rules that protect a folder go up before what is in it", (t) => {
+	const p = project(t, { files: { "index.html": "", "members/.htaccess": "Require all denied", "members/a-list.pdf": "" } });
+	p.node(BATCH);
+	const files = p.read("_temp/deploy/1-files.batch");
+	assert.ok(files.includes("members/.htaccess"));
+	assert.ok(files.indexOf("members/.htaccess") < files.indexOf("members/a-list.pdf"));
+});
+
+// Someone builds and makes new batches while the first upload waits. Its pages
+// name files that the first upload never sent.
+test("batches made again during the wait don't get into this upload", (t) => {
+	const p = project(t);
+	p.node(BATCH);
+	const again = `echo '<script src="/new.js?v=1"></script>' > _site/index.html; echo > _site/new.js; "$NODE" ${BATCH} > /dev/null`;
+	const up = p.bash(UPLOAD, { DURING_WAIT: again, NODE: process.execPath });
+	assert.notEqual(up.status, 0);
+	assert.deepEqual(p.calls(), ["sftp 1-files.batch", "sleep 120"]);
+	assert.deepEqual(batches(p).filter((name) => /run/.test(name)), [], "cleans up after itself");
+});
+
+// deploy.sh promises that asking for a preview never uploads. So does this.
+for (const [name, command, env] of [
+	["DRY_RUN=1", UPLOAD, { DRY_RUN: "1" }],
+	["--dry-run", `${UPLOAD} --dry-run`, {}],
+	["npm's --dry-run", UPLOAD, { npm_config_dry_run: "true" }],
+]) {
+	test(`asking for a preview (${name}) uploads nothing`, (t) => {
+		const p = project(t);
+		p.node(BATCH);
+		const up = p.bash(command, env);
+		assert.notEqual(up.status, 0);
+		assert.deepEqual(p.calls(), []);
+	});
+}
+
+test("a file dated in the future is named, instead of blaming npm run watch", (t) => {
+	const p = project(t);
+	const later = new Date(Date.now() + 864e5);
+	fs.utimesSync(path.join(p.dir, "_site/assets/js/a.js"), later, later);
+	const made = p.node(BATCH);
+	assert.equal(made.status, 1);
+	assert.match(made.stderr, /assets\/js\/a\.js.*future/);
 });
 
 test("wrong files on the live site fail the upload, a site it can't reach doesn't", (t) => {

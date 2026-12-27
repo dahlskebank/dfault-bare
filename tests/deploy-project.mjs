@@ -36,12 +36,13 @@ const TOOLS = {
 	sftp: `while [ $# -gt 0 ]; do if [ "$1" = -b ]; then batch="$2"; fi; target="$1"; shift; done
 name=$(basename "$batch"); echo "sftp $name" >> "$OUT/calls.txt"; cp "$batch" "$OUT/$name"; echo "$target" > "$OUT/target.txt"
 ${WATCH}
-exit "\${SFTP_EXIT:-0}"`,
+if [ "\${FAIL_ON:-}" = "$name" ]; then exit 1; fi`,
 	// lftp gets its commands on stdin
 	lftp: `n=$(ls "$OUT" | grep -c '^lftp-'); cat > "$OUT/lftp-$((n + 1)).txt"; echo "lftp $((n + 1))" >> "$OUT/calls.txt"
 ${WATCH}
-exit "\${LFTP_EXIT:-0}"`,
-	sleep: `echo "sleep $1" >> "$OUT/calls.txt"`,
+if [ "\${FAIL_ON:-}" = "$((n + 1))" ]; then exit 1; fi`,
+	// DURING_WAIT is a command that runs while the deploy waits.
+	sleep: `echo "sleep $1" >> "$OUT/calls.txt"; if [ -n "\${DURING_WAIT:-}" ]; then cmd="$DURING_WAIT"; unset DURING_WAIT; eval "$cmd"; fi`,
 };
 
 // The check at the end of a deploy, without a live site: CHECK_EXIT is its answer.
@@ -73,7 +74,7 @@ export function project(t, { folder = "_site", files = PAGES, deploySh = (text) 
 	for (const [name, text] of Object.entries(TOOLS)) write(path.join(bin, name), `#!/usr/bin/env bash\n${text}\n`);
 	for (const file of ["scripts/deploy-batch.mjs", "scripts/site-data.js"]) write(path.join(dir, file), fs.readFileSync(path.join(ROOT, file)));
 	write(path.join(dir, "deploy.sh"), deploySh(fs.readFileSync(path.join(ROOT, "deploy.sh"), "utf8").replaceAll("\r\n", "\n")));
-	write(path.join(dir, "scripts/check-live.mjs"), CHECK);
+	write(path.join(dir, "scripts/check-upload.mjs"), CHECK);
 	write(path.join(dir, "src/_data/site.json"), JSON.stringify({ url: "https://probe.test", footer: { copyrightName: "Test" } }));
 	write(path.join(dir, "no-key"), "not a key\n");
 	write(path.join(dir, ".env"), "DEPLOY_HOST=deploy-test.invalid\nDEPLOY_USER=tester\nDEPLOY_REMOTE=/srv/www/tester/probe.test\nDEPLOY_KEY=no-key\n");
