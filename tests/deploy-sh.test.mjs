@@ -11,7 +11,7 @@ test("files first, then the wait, then the full mirror, then the check", (t) => 
 	const p = project(t);
 	const run = p.bash(DEPLOY);
 	assert.equal(run.status, 0, run.stderr);
-	assert.deepEqual(p.calls(), ["lftp 1", "sleep 120", "lftp 2", "check _site"]);
+	assert.deepEqual(p.calls(), ["lftp 1", "sleep 120", "lftp 2", "sleep 10", "check _site"]);
 
 	const [files, full] = [p.sent("lftp-1.txt"), p.sent("lftp-2.txt")];
 	// Without --delete: a file that is leaving stays until the pages that use it are gone.
@@ -69,7 +69,7 @@ test("a build and a second deploy during the wait don't get the first one's page
 	const second = `echo '<p>newer</p>' > _site/index.html; bash deploy.sh _site > /dev/null 2>&1`;
 	assert.notEqual(p.bash(DEPLOY, { DURING_WAIT: second }).status, 0);
 	// lftp 2, sleep, lftp 3 and the check belong to the second deploy. The first stops.
-	assert.deepEqual(p.calls(), ["lftp 1", "sleep 120", "lftp 2", "sleep 120", "lftp 3", "check _site"]);
+	assert.deepEqual(p.calls(), ["lftp 1", "sleep 120", "lftp 2", "sleep 120", "lftp 3", "sleep 10", "check _site"]);
 });
 
 test("without the check script it stops before anything is uploaded", (t) => {

@@ -26,11 +26,24 @@ test("files first, then the wait, then the pages, then the check", (t) => {
 
 	const up = p.bash(UPLOAD);
 	assert.equal(up.status, 0, up.stderr);
-	assert.deepEqual(p.calls(), ["sftp 1-files.batch", "sleep 120", "sftp 2-pages.batch", "check _site"]);
+	assert.deepEqual(p.calls(), ["sftp 1-files.batch", "sleep 120", "sftp 2-pages.batch", "sleep 10", "check _site"]);
 	assert.deepEqual(puts(p.sent("1-files.batch")), ["_site/.htaccess", "_site/assets/css/s.css", "_site/assets/js/a.js"]);
 	assert.deepEqual(puts(p.sent("2-pages.batch")), ["_site/about/index.html", "_site/index.html"]);
 	assert.match(p.sent("1-files.batch"), /-mkdir "[^"]*\/about"/, "folders exist before anything goes into them");
 	assert.equal(p.sent("target.txt").trim(), "tester@deploy-test.invalid");
+});
+
+// A service worker goes last too, and the check asks for it: not in the seconds
+// when the host may still have its old size.
+test("a script that goes up last gets a moment before it is checked", (t) => {
+	const p = project(t, {
+		files: { "index.html": "", "app.js": "", "sw.js": "" },
+		deploySh: (text) => text.replace(/^UPLOAD_LAST=""$/m, `$&\nUPLOAD_LAST+=" --exclude-glob 'sw.js'"`).replace(/^CHECK_WAIT_SECONDS=.*$/m, "CHECK_WAIT_SECONDS=25"),
+	});
+	p.node(BATCH);
+	assert.equal(p.bash(UPLOAD).status, 0);
+	assert.deepEqual(puts(p.sent("2-pages.batch")), ["_site/index.html", "_site/sw.js"]);
+	assert.deepEqual(p.calls().slice(-2), ["sleep 25", "check _site"]);
 });
 
 test("the server's own files are in neither upload", (t) => {
