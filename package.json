@@ -1,6 +1,6 @@
 {
   "name": "dfault-bare",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Eleventy 3 boilerplate without a CSS framework: for sites with a design of their own",
   "engines": {

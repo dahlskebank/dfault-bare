@@ -24,7 +24,7 @@
 	"alternateName": [],
 
 	"_comment_version": "Shown in the footer and in /humans.txt. Bump with `npm run bump:patch|minor|major`.",
-	"version": "v1.2.0",
+	"version": "v1.2.1",
 
 	"_comment_author": "Who BUILT the site. Used by humans.txt and llms.txt only. The name stays out of every page: Telegram shows <meta name=\"author\"> in link previews, where it looks like the title of the site.",
 	"author": {
