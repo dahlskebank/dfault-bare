@@ -61,7 +61,8 @@ Don't copy `.claude/` from another project: its approvals were given for other t
 | `npm run compare` | Shows which shared files differ from dfault-boilerplate ([below](#two-boilerplates-one-set-of-shared-files)) |
 | `npm run phone` | Shows `_site/` to a phone on the same Wi-Fi, and prints the address to type. Google Analytics is left out |
 | `npm run deploy` | Build and upload. See [docs/deploy.md](docs/deploy.md) |
-| `npm run deploy:batch` | An upload that only adds and overwrites, for a shell without a terminal |
+| `npm run deploy:batch` | Prepares an upload that only adds and overwrites, for a shell without a terminal |
+| `npm run check:live` | Does a browser get the same CSS and JS as in the build? Both deploys end with it |
 | `npm run bump:patch` (`minor`, `major`) | New version number in site.json, package.json and package-lock.json |
 
 ## site.json

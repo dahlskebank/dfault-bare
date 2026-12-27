@@ -23,8 +23,8 @@ Bootstrap is dfault-boilerplate. Every new site is a clone, detached from this r
   `.htaccess`. `npm test` builds into `_temp/`, so it can run beside the build; the browser tests read `_site/`, so they can't.
 - The browser tests need Laragon to serve this project (`localUrl` in site.json, or `url`). If it doesn't, they stop and say so.
 - See it on Daniel's phone before it is live: `npm run phone` (run it in the background), then give him the address it prints.
-- Deploy only when Daniel asks. lftp hangs in a shell without a terminal (Claude's): use `npm run deploy:batch` and the sftp
-  command it prints. See docs/deploy.md.
+- Deploy only when Daniel asks. lftp hangs in a shell without a terminal (Claude's): use `npm run deploy:batch`, then
+  `bash _temp/deploy/upload.sh` (Bash timeout 600000: the pages wait two minutes). See docs/deploy.md.
 
 ## Rules
 
