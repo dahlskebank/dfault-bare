@@ -159,7 +159,7 @@ The scripts, the deploy files, most of the config, `robots.txt` and friends, and
 
 ## Runtime data — `.data/<project>/` convention
 
-Data that a site writes while it runs (a database, uploads, logs) never goes inside the project: a build empties `_site/`, and a deploy deletes what it doesn't know. It lives beside the project folders, in `.data/<project>/`, on this PC and on the server. dfault-boilerplate's README explains the whole setup, PHP included.
+Data that a site writes while it runs (a database, uploads, logs) never goes inside the project: a build empties `_site/`, and a deploy deletes what it doesn't know. It lives beside the project folders, in `.data/<project>/`, on this PC and on the server. Only files that the running site or its build uses belong there, never backups: those go in a backup folder on another disk. dfault-boilerplate's README explains the whole setup, PHP included.
 
 ## Folders
 
