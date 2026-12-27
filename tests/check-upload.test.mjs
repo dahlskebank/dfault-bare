@@ -57,6 +57,17 @@ test("reads addresses the way sites write them", (t) => {
 	assert.deepEqual(urls(dir), ["/date.js?20260101", "/more.css", "/plain.css", "/ver.js?ver=6"]);
 });
 
+// A script that looks up another one's tag names it, but doesn't load it. Asking
+// for that bare address would give the host a copy to keep, wrong after the next deploy.
+test("a file with ?v= isn't asked for without it", (t) => {
+	const dir = build(t, {
+		"index.html": `<script src="/a.js?v=1"></script><script src="/plain.js"></script>`,
+		"a.js": `document.querySelector('script[src*="/a.js"]')`,
+		"plain.js": "",
+	});
+	assert.deepEqual(urls(dir), ["/a.js?v=1", "/plain.js"]);
+});
+
 test("isn't tripped up by odd names and texts", (t) => {
 	const dir = build(t, {
 		"index.html": `<script src="/a.js?v=1"></script><link href="/style.php?v=1">`,
